@@ -17,8 +17,11 @@ public class DatosIniciales {
             // Solo se cargan si la tabla está vacía
             if (repositorio.count() > 0) return;
 
+            // Los ids 1 y 2 coinciden con los movimientos de ejemplo de ms-inventario
             repositorio.save(crearUsuario("María González", "encargado@cappucare.cl", "cappu123", Perfil.ENCARGADO, encoder));
-            repositorio.save(crearUsuario("Pedro Soto", "consultor@cappucare.cl", "cappu123", Perfil.CONSULTOR, encoder));
+            repositorio.save(crearUsuario("Pedro Soto", "vendedor@cappucare.cl", "cappu123", Perfil.VENDEDOR, encoder));
+            repositorio.save(crearUsuario("Ana Rojas", "admin@cappucare.cl", "cappu123", Perfil.ADMINISTRADOR, encoder));
+            repositorio.save(crearUsuario("Camila Torres", "consultor@cappucare.cl", "cappu123", Perfil.CONSULTOR, encoder));
         };
     }
 

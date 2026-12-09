@@ -1,5 +1,7 @@
 package com.example.ms_usuarios.controller;
 
+import com.example.ms_usuarios.dto.CambioClaveRequest;
+import com.example.ms_usuarios.dto.PerfilRequest;
 import com.example.ms_usuarios.dto.UsuarioRequest;
 import com.example.ms_usuarios.dto.UsuarioResponse;
 import com.example.ms_usuarios.service.UsuarioService;
@@ -53,5 +55,16 @@ public class UsuarioController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Integer id) {
         servicio.eliminar(id);
+    }
+
+    @PutMapping("/{id}/perfil")
+    public UsuarioResponse actualizarPerfil(@PathVariable Integer id, @Valid @RequestBody PerfilRequest request) {
+        return UsuarioResponse.de(servicio.actualizarPerfil(id, request));
+    }
+
+    @PutMapping("/{id}/clave")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cambiarClave(@PathVariable Integer id, @Valid @RequestBody CambioClaveRequest request) {
+        servicio.cambiarClave(id, request);
     }
 }

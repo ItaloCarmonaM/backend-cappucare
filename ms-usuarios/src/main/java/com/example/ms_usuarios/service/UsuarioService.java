@@ -1,6 +1,8 @@
 package com.example.ms_usuarios.service;
 
+import com.example.ms_usuarios.dto.CambioClaveRequest;
 import com.example.ms_usuarios.dto.LoginRequest;
+import com.example.ms_usuarios.dto.PerfilRequest;
 import com.example.ms_usuarios.dto.UsuarioRequest;
 import com.example.ms_usuarios.exception.ApiException;
 import com.example.ms_usuarios.model.Usuario;
@@ -8,6 +10,8 @@ import com.example.ms_usuarios.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.example.ms_usuarios.dto.RegistroRequest;
+import com.example.ms_usuarios.model.Perfil;
 
 import java.util.List;
 
@@ -66,6 +70,10 @@ public class UsuarioService {
         return repositorio.save(usuario);
     }
 
+    public Usuario registrar(RegistroRequest request) {
+    return crear(new UsuarioRequest(request.nombre(), request.correo(), request.clave(), Perfil.CONSULTOR));
+}
+
     public void eliminar(Integer id) {
         if (!repositorio.existsById(id)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "El usuario no existe");
@@ -79,6 +87,34 @@ public class UsuarioService {
         usuario.setClave(encoder.encode(request.clave()));
         usuario.setPerfil(request.perfil());
     }
+
+    public Usuario actualizarPerfil(Integer id, PerfilRequest request) {
+    Usuario usuario = obtener(id);
+    String correo = request.correo().trim();
+    validarCorreoLibre(id, correo);
+    usuario.setNombre(request.nombre().trim());
+    usuario.setCorreo(correo);
+    return repositorio.save(usuario);
+}
+
+public void cambiarClave(Integer id, CambioClaveRequest request) {
+    Usuario usuario = obtener(id);
+    if (!encoder.matches(request.claveActual(), usuario.getClave())) {
+        throw new ApiException(HttpStatus.BAD_REQUEST, "La contraseña actual es incorrecta");
+    }
+    usuario.setClave(encoder.encode(request.claveNueva()));
+    repositorio.save(usuario);
+}
+
+// El correo no puede pertenecer a otro usuario
+private void validarCorreoLibre(Integer id, String correo) {
+    boolean usadoPorOtro = repositorio.findByCorreo(correo)
+            .filter(otro -> !otro.getId().equals(id))
+            .isPresent();
+    if (usadoPorOtro) {
+        throw new ApiException(HttpStatus.CONFLICT, "El correo ya está en uso");
+    }
+}
 
     // No se indica si falló el correo o la clave
     private ApiException credencialesIncorrectas() {
